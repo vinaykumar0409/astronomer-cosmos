@@ -2791,3 +2791,18 @@ def test_exclude_drops_the_tests_of_an_excluded_parent_but_keeps_its_other_paren
 
     assert sorted(selected) == ["model.p.plain"]
     assert nodes["test.p.shared_test"].tags == []
+
+
+@pytest.mark.parametrize("selector", ["stg_orders", "staging", "proj.staging", "proj.staging.stg_orders"])
+def test_explicit_fqn_selects_manifest_models(selector):
+    nodes = _nodes_with_a_source_in_the_selected_folder()
+    chosen = select_nodes(project_dir=SAMPLE_PROJ_PATH, nodes=nodes, select=["fqn:" + selector])
+    assert set(chosen) == {"model.proj.stg_orders"}
+
+
+def test_fqn_graph_selection_and_exclusion():
+    nodes = _nodes_with_a_source_in_the_selected_folder()
+    selected = select_nodes(project_dir=SAMPLE_PROJ_PATH, nodes=nodes, select=["fqn:stg_orders+"])
+    assert set(selected) == {"model.proj.stg_orders", "model.proj.orders"}
+    remaining = select_nodes(project_dir=SAMPLE_PROJ_PATH, nodes=nodes, exclude=["fqn:stg_orders"])
+    assert set(remaining) == set(nodes) - {"model.proj.stg_orders"}

@@ -67,14 +67,6 @@ def _is_matched_by_fqn_method(node: DbtNode) -> bool:
     return node.resource_type != DbtResourceType.SOURCE
 
 
-def _fqn_matches(node_fqn: str, fqn_selector_value: str) -> bool:
-    """
-    Return True if the node's fully qualified name exactly equals the selector value.
-    FQN is a fully qualified name (e.g. project.folder.model_name); no wildcards or partial matching.
-    """
-    return node_fqn == fqn_selector_value
-
-
 def _fqn_selector_matches(fqn: list[str], selector: str, is_versioned: bool) -> bool:
     """
     Port of dbt's ``is_selected_node`` (``dbt.graph.selector_methods``) without wildcard support:
@@ -314,8 +306,7 @@ class GraphSelector:
         elif FQN_SELECTOR in self.node_name:
             fqn_pattern = self.node_name[len(FQN_SELECTOR) :].strip()
             for node_id, node in nodes.items():
-                node_fqn = _node_fqn_str(node)
-                if node_fqn and _is_matched_by_fqn_method(node) and _fqn_matches(node_fqn, fqn_pattern):
+                if node.fqn and _node_matches_bare_identifier(node, fqn_pattern):
                     root_nodes.add(node_id)
 
         elif SOURCE_SELECTOR in self.node_name:
@@ -766,11 +757,8 @@ class NodeSelector:
         return True
 
     def _is_fqn_matching(self, node: DbtNode) -> bool:
-        """Checks if the node's fully qualified name exactly matches any of the config's fqn selector values."""
-        node_fqn = _node_fqn_str(node)
-        if node_fqn is None or not _is_matched_by_fqn_method(node):
-            return False
-        return any(_fqn_matches(node_fqn, fqn_value) for fqn_value in self.config.fqns)
+        """Use the same manifest matching rules as a bare dbt identifier."""
+        return bool(node.fqn) and any(_node_matches_bare_identifier(node, value) for value in self.config.fqns)
 
     def _is_resource_type_matching(self, node: DbtNode) -> bool:
         """Checks if the node's resource type is a subset of the config's resource type."""
