@@ -2803,6 +2803,6 @@ def test_explicit_fqn_selects_manifest_models(selector):
 def test_fqn_graph_selection_and_exclusion():
     nodes = _nodes_with_a_source_in_the_selected_folder()
     selected = select_nodes(project_dir=SAMPLE_PROJ_PATH, nodes=nodes, select=["fqn:stg_orders+"])
-    assert set(selected) == {"model.proj.stg_orders", "model.proj.orders"}
+    assert set(selected) == {"model.proj.stg_orders", "model.proj.orders", "exposure.proj.weekly_metrics"}
     remaining = select_nodes(project_dir=SAMPLE_PROJ_PATH, nodes=nodes, exclude=["fqn:stg_orders"])
     assert set(remaining) == set(nodes) - {"model.proj.stg_orders"}
